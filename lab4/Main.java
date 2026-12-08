@@ -33,9 +33,8 @@ public class Main {
                             testBox(sc, input);
                             break;
                         case 2:
-
+                            testStorage(sc, input);
                             break;
-
                         default:
                             System.out.println("Неверный пункт меню");
                             break;
@@ -72,7 +71,6 @@ public class Main {
                             System.out.println("Неверный пункт меню");
                             break;
                     }
-
                     break;
                 case 0:
                     run = false;
@@ -82,6 +80,12 @@ public class Main {
                     break;
             }
         }
+    }
+
+    // задача 1.1
+    private static void extractAndPrint(Box<Integer> box) {
+        Integer value = box.get();
+        System.out.println("\nМетод извлек из коробки значение: " + value);
     }
 
     private static void testBox(Scanner sc, Input input) {
@@ -95,14 +99,15 @@ public class Main {
             System.out.print("""
                     Действия с коробкой:
                         1 - Положить число в коробку
-                        2 - Извлечь число из коробки (через метод)
-                        3 - Показать состояние коробки                        
+                        2 - Извлечь число из коробки
+                        3 - Показать состояние коробки
                         0 - Назад в главное меню
                     """);
             int action = input.readInt(sc, "Выберите действие: ", 0, 3);
             switch (action) {
                 case 1:
-                    int val = input.readInt(sc, "\nВведите целое число для помещения в коробку: ", Integer.MIN_VALUE, Integer.MAX_VALUE);
+                    int val = input.readInt(sc, "\nВведите целое число для помещения в коробку: ", Integer.MIN_VALUE,
+                            Integer.MAX_VALUE);
                     try {
                         intBox.put(val);
                         System.out.println("Число " + val + " успешно помещено в коробку.");
@@ -125,9 +130,27 @@ public class Main {
             }
         }
     }
-    private static void extractAndPrint(Box<Integer> box) {
-        Integer value = box.get();
-        System.out.println("\nМетод извлек из коробки значение: " + value);
+
+    // задача 1.2
+    private static <T> void printFromStorage(Storage<T> storage, T alternative) {
+        T result = storage.get(alternative);
+        System.out.println(storage + " (альтернатива: " + alternative + ") -> Результат: " + result);
+    }
+
+    private static void testStorage(Scanner sc, Input input) {
+        System.out.println("\nЗадача 1.2: Хранилище без null");
+
+        Storage<Integer> nullIntStorage = new Storage<>(null);
+        printFromStorage(nullIntStorage, 0);
+
+        Storage<Integer> intStorage = new Storage<>(99);
+        printFromStorage(intStorage, -1);
+
+        Storage<String> nullStrStorage = new Storage<>(null);
+        printFromStorage(nullStrStorage, "default");
+
+        Storage<String> strStorage = new Storage<>("hello");
+        printFromStorage(strStorage, "hello world");
     }
 
 }
