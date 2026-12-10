@@ -1,6 +1,9 @@
 package lab4;
 
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -55,13 +58,13 @@ public class Main {
                     choice_m = input.readInt(sc, "Ваш выбор: ", 1, 4);
                     switch (choice_m) {
                         case 1:
-
+                            testFunction(sc, input);
                             break;
                         case 2:
-
+                            testFilter(sc, input);
                             break;
                         case 3:
-
+                            testReduce(sc, input);
                             break;
                         case 4:
 
@@ -153,15 +156,14 @@ public class Main {
         printFromStorage(strStorage, "hello world");
     }
 
-    // задача 2
-    // Метод с ограничением снизу (? super Point3D) — принимает Box<Point3D>, Box<Point> и Box<Object>
+    // задача 2    
     private static void putPoint3DToBox(Box<? super Point3D> box, double x, double y, double z) {
         box.put(new Point3D(x, y, z));
     }
 
     private static void testPoint(Scanner sc, Input input) {
         System.out.println("\nЗадача 2.3: Начало отсчета\n");
-       
+
         System.out.println("Введите координаты трехмерной точки:");
         double x = input.readDouble(sc, "X: ");
         double y = input.readDouble(sc, "Y: ");
@@ -180,4 +182,185 @@ public class Main {
         System.out.println("Коробка <Point>:   " + box2D);
         System.out.println("Коробка <Object>:  " + boxObj);
     }
+
+    // задача 3ю1
+    private static <T, P> List<P> transformList(List<T> list, Transformer<T, P> transformer) {
+        List<P> result = new ArrayList<>();
+        for (T item : list) {
+            result.add(transformer.apply(item));
+        }
+        return result;
+    }
+
+    private static void testFunction(Scanner sc, Input input) {
+        System.out.println("\n1. Преобразование строк в их длины:");
+        int strCount = input.readInt(sc, "Сколько строк вы хотите ввести? ", 1, 10);
+        List<String> strings = new ArrayList<>();
+        for (int i = 0; i < strCount; i++) {
+            String s = input.readText(sc, "Введите строку " + (i + 1) + ": ");
+            strings.add(s);
+        }
+        List<Integer> lengths = transformList(strings, s -> s.length());
+        System.out.println("\nИсходный список строк: " + strings);
+        System.out.println("Результат: " + lengths);
+
+        System.out.println("\n2. Преобразование отрицательных чисел в положительные:");
+        int numCount = input.readInt(sc, "Сколько чисел вы хотите ввести? ", 1, 20);
+        List<Integer> numbers = new ArrayList<>();
+        for (int i = 0; i < numCount; i++) {
+            int num = input.readInt(sc, "Введите число " + (i + 1) + ": ");
+            numbers.add(num);
+        }
+        List<Integer> absNums = transformList(numbers, n -> Math.abs(n));
+        System.out.println("\nИсходный список чисел: " + numbers);
+        System.out.println("Результат: " + absNums);
+
+        System.out.println("\n3. Поиск максимального значения в каждом массиве:");
+        int arrCount = input.readInt(sc, "Сколько массивов вы хотите ввести? ", 1, 10);
+        List<int[]> arrays = new ArrayList<>();
+        for (int i = 0; i < arrCount; i++) {
+            int len = input.readInt(sc, "\nВведите размер массива " + (i + 1) + ": ", 1, 10);
+            int[] arr = new int[len];
+            for (int j = 0; j < len; j++) {
+                arr[j] = input.readInt(sc, "  Элемент [" + j + "]: ");
+            }
+            arrays.add(arr);
+        }
+
+        List<Integer> maxValues = transformList(arrays, arr -> {
+            int max = arr[0];
+            for (int num : arr) {
+                if (num > max) {
+                    max = num;
+                }
+            }
+            return max;
+        });
+
+        System.out.println("\nИсходный список массивов: ");
+        for (int[] arr : arrays) {
+            System.out.println(Arrays.toString(arr) + " ");
+        }
+        System.out.println("\nРезультат: " + maxValues);
+    }
+
+    // задача 3ю2
+    private static <T> List<T> filterList(List<T> list, Tester<T> tester) {
+        List<T> result = new ArrayList<>();
+        for (T item : list) {
+            if (tester.test(item)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    private static void testFilter(Scanner sc, Input input) {        
+        System.out.println("\n1. Фильтрация строк (оставить длиной не менее 3 символов):");
+        int strCount = input.readInt(sc, "Сколько строк вы хотите ввести? ", 1, 10);
+        List<String> strings = new ArrayList<>();
+        for (int i = 0; i < strCount; i++) {
+            strings.add(input.readText(sc, "Введите строку " + (i + 1) + ": "));
+        }
+        List<String> fStrings = filterList(strings, s -> s.length() >= 3);
+        System.out.println("\nИсходный список строк: " + strings);
+        System.out.println("Результат фильтрации:  " + fStrings);
+      
+        System.out.println("\n2. Фильтрация чисел (оставить только отрицательные):");
+        int numCount = input.readInt(sc, "Сколько чисел вы хотите ввести? ", 1, 10);
+        List<Integer> numbers = new ArrayList<>();
+        for (int i = 0; i < numCount; i++) {
+            numbers.add(input.readInt(sc, "Введите число " + (i + 1) + ": "));
+        }
+        List<Integer> negativeNums = filterList(numbers, n -> n < 0);
+        System.out.println("\nИсходный список чисел: " + numbers);
+        System.out.println("Результат фильтрации:  " + negativeNums);
+     
+        System.out.println("\n3. Фильтрация массивов (оставить массивы без положительных элементов):");
+        int arrCount = input.readInt(sc, "Сколько массивов вы хотите ввести? ", 1, 10);
+        List<int[]> arrays = new ArrayList<>();
+        for (int i = 0; i < arrCount; i++) {
+            int len = input.readInt(sc, "Введите размер массива " + (i + 1) + ": ", 1, 10);
+            int[] arr = new int[len];
+            for (int j = 0; j < len; j++) {
+                arr[j] = input.readInt(sc, "  Элемент [" + j + "]: ");
+            }
+            arrays.add(arr);
+        }
+
+        List<int[]> resultArrays = filterList(arrays, arr -> {
+            for (int num : arr) {
+                if (num > 0) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        System.out.println("\nИсходный список массивов: ");
+        for (int[] arr : arrays) {
+            System.out.println(Arrays.toString(arr) + " ");
+        }
+        System.out.println("\nРезультат фильтрации: ");
+        for (int[] arr : resultArrays) {
+            System.out.println(Arrays.toString(arr) + " ");
+        }
+        System.out.println();
+    }
+
+    //задача 3ю3
+    private static <T> T reduceList(List<T> list, Reducer<T> reducer, T defaultValue) {
+        if (list == null || list.isEmpty()) {
+            return defaultValue;
+        }
+        T result = list.get(0);
+        for (int i = 1; i < list.size(); i++) {
+            result = reducer.apply(result, list.get(i));
+        }
+        return result;
+    }
+
+    private static void testReduce(Scanner sc, Input input) {
+        System.out.println("\n1. Склейка строк в одну строку:");
+        int strCount = input.readInt(sc, "Сколько строк вы хотите ввести? ", 0, 20);
+        List<String> strings = new ArrayList<>();
+        for (int i = 0; i < strCount; i++) {
+            strings.add(input.readText(sc, "Введите строку " + (i + 1) + ": "));
+        }
+        String combinedString = reduceList(strings, (s1, s2) -> s1 + s2, "");
+        System.out.println("\nИсходный список строк: " + strings);
+        System.out.println("Результат сокращения:  \"" + combinedString + "\"");
+
+       
+        System.out.println("\n2. Сумма всех чисел списка:");
+        int numCount = input.readInt(sc, "Сколько чисел вы хотите ввести? ", 0, 20);
+        List<Integer> numbers = new ArrayList<>();
+        for (int i = 0; i < numCount; i++) {
+            numbers.add(input.readInt(sc, "Введите число " + (i + 1) + ": "));
+        }
+        Integer sum = reduceList(numbers, (a, b) -> a + b, 0);
+        System.out.println("\nИсходный список чисел: " + numbers);
+        System.out.println("Результат (сумма):     " + sum);
+
+        
+        System.out.println("\n3. Общее количество элементов в списке списков:");
+        int listsCount = input.readInt(sc, "Сколько вложенных списков ввести? ", 0, 10);
+        List<List<Integer>> listOfLists = new ArrayList<>();
+        for (int i = 0; i < listsCount; i++) {
+            int innerSize = input.readInt(sc, "Размер списка " + (i + 1) + ": ", 0, 20);
+            List<Integer> innerList = new ArrayList<>();
+            for (int j = 0; j < innerSize; j++) {
+                innerList.add(input.readInt(sc, "  Элемент [" + j + "]: "));
+            }
+            listOfLists.add(innerList);
+        }
+
+        List<Integer> sizes = transformList(listOfLists, inner -> inner.size());
+        Integer totalElements = reduceList(sizes, (a, b) -> a + b, 0);
+
+        System.out.println("\nИсходный список списков: " + listOfLists);
+        System.out.println("Общее количество элементов: " + totalElements);
+    }
+
+
 }
