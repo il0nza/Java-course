@@ -41,7 +41,7 @@ public class Main {
                     }
                     break;
                 case 2:
-
+                    testPoint(sc, input);
                     break;
                 case 3:
                     System.out.println();
@@ -153,4 +153,31 @@ public class Main {
         printFromStorage(strStorage, "hello world");
     }
 
+    // задача 2
+    // Метод с ограничением снизу (? super Point3D) — принимает Box<Point3D>, Box<Point> и Box<Object>
+    private static void putPoint3DToBox(Box<? super Point3D> box, double x, double y, double z) {
+        box.put(new Point3D(x, y, z));
+    }
+
+    private static void testPoint(Scanner sc, Input input) {
+        System.out.println("\nЗадача 2.3: Начало отсчета\n");
+       
+        System.out.println("Введите координаты трехмерной точки:");
+        double x = input.readDouble(sc, "X: ");
+        double y = input.readDouble(sc, "Y: ");
+        double z = input.readDouble(sc, "Z: ");
+
+        // передача коробок с тремя разными параметризациями
+        Box<Point3D> box3D = new Box<>();
+        Box<Point> box2D = new Box<>();
+        Box<Object> boxObj = new Box<>();
+
+        putPoint3DToBox(box3D, x, y, z);
+        putPoint3DToBox(box2D, x, y, z);
+        putPoint3DToBox(boxObj, x, y, z);
+
+        System.out.println("\nКоробка <Point3D>: " + box3D);
+        System.out.println("Коробка <Point>:   " + box2D);
+        System.out.println("Коробка <Object>:  " + boxObj);
+    }
 }
