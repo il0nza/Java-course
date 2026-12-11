@@ -1,4 +1,4 @@
-package lab4;
+package lab4.geometry;
 import java.util.Objects;
 
 public class Point implements Cloneable {

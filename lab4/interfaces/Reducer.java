@@ -1,4 +1,4 @@
-package lab4;
+package lab4.interfaces;
 
 @FunctionalInterface
 public interface Reducer<T> {

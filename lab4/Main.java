@@ -1,8 +1,21 @@
 package lab4;
 
 import java.util.Scanner;
+import java.util.Set;
+
+import lab4.containers.Box;
+import lab4.containers.Storage;
+import lab4.geometry.Point;
+import lab4.geometry.Point3D;
+import lab4.interfaces.CollectionCreator;
+import lab4.interfaces.ElementAdder;
+import lab4.interfaces.Reducer;
+import lab4.interfaces.Tester;
+import lab4.interfaces.Transformer;
+
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 
 public class Main {
@@ -67,9 +80,8 @@ public class Main {
                             testReduce(sc, input);
                             break;
                         case 4:
-
+                            testCollect(sc, input);
                             break;
-
                         default:
                             System.out.println("Неверный пункт меню");
                             break;
@@ -156,7 +168,7 @@ public class Main {
         printFromStorage(strStorage, "hello world");
     }
 
-    // задача 2    
+    // задача 2
     private static void putPoint3DToBox(Box<? super Point3D> box, double x, double y, double z) {
         box.put(new Point3D(x, y, z));
     }
@@ -255,7 +267,7 @@ public class Main {
         return result;
     }
 
-    private static void testFilter(Scanner sc, Input input) {        
+    private static void testFilter(Scanner sc, Input input) {
         System.out.println("\n1. Фильтрация строк (оставить длиной не менее 3 символов):");
         int strCount = input.readInt(sc, "Сколько строк вы хотите ввести? ", 1, 10);
         List<String> strings = new ArrayList<>();
@@ -265,7 +277,7 @@ public class Main {
         List<String> fStrings = filterList(strings, s -> s.length() >= 3);
         System.out.println("\nИсходный список строк: " + strings);
         System.out.println("Результат фильтрации:  " + fStrings);
-      
+
         System.out.println("\n2. Фильтрация чисел (оставить только отрицательные):");
         int numCount = input.readInt(sc, "Сколько чисел вы хотите ввести? ", 1, 10);
         List<Integer> numbers = new ArrayList<>();
@@ -275,7 +287,7 @@ public class Main {
         List<Integer> negativeNums = filterList(numbers, n -> n < 0);
         System.out.println("\nИсходный список чисел: " + numbers);
         System.out.println("Результат фильтрации:  " + negativeNums);
-     
+
         System.out.println("\n3. Фильтрация массивов (оставить массивы без положительных элементов):");
         int arrCount = input.readInt(sc, "Сколько массивов вы хотите ввести? ", 1, 10);
         List<int[]> arrays = new ArrayList<>();
@@ -308,7 +320,7 @@ public class Main {
         System.out.println();
     }
 
-    //задача 3ю3
+    // задача 3ю3
     private static <T> T reduceList(List<T> list, Reducer<T> reducer, T defaultValue) {
         if (list == null || list.isEmpty()) {
             return defaultValue;
@@ -329,9 +341,8 @@ public class Main {
         }
         String combinedString = reduceList(strings, (s1, s2) -> s1 + s2, "");
         System.out.println("\nИсходный список строк: " + strings);
-        System.out.println("Результат сокращения:  \"" + combinedString + "\"");
+        System.out.println("Результат сокращения: " + combinedString);
 
-       
         System.out.println("\n2. Сумма всех чисел списка:");
         int numCount = input.readInt(sc, "Сколько чисел вы хотите ввести? ", 0, 20);
         List<Integer> numbers = new ArrayList<>();
@@ -340,9 +351,8 @@ public class Main {
         }
         Integer sum = reduceList(numbers, (a, b) -> a + b, 0);
         System.out.println("\nИсходный список чисел: " + numbers);
-        System.out.println("Результат (сумма):     " + sum);
+        System.out.println("Результат (сумма): " + sum);
 
-        
         System.out.println("\n3. Общее количество элементов в списке списков:");
         int listsCount = input.readInt(sc, "Сколько вложенных списков ввести? ", 0, 10);
         List<List<Integer>> listOfLists = new ArrayList<>();
@@ -362,5 +372,76 @@ public class Main {
         System.out.println("Общее количество элементов: " + totalElements);
     }
 
+    // задача 3.4
+    private static <T, P> P collectList(List<T> list, CollectionCreator<P> creator, ElementAdder<P, T> adder) {
+        P result = creator.create();
+        for (T item : list) {
+            adder.add(result, item);
+        }
+        return result;
+    }
+
+    private static void testCollect(Scanner sc, Input input) {        
+        System.out.println("\n1. Разбиение чисел на положительные и отрицательные:");
+        int numCount = input.readInt(sc, "Сколько чисел вы хотите ввести? ", 1, 15);
+        List<Integer> numbers = new ArrayList<>();
+        for (int i = 0; i < numCount; i++) {
+            numbers.add(input.readInt(sc, "Введите число " + (i + 1) + ": "));
+        }
+
+        List<List<Integer>> splitNumbers = collectList(
+                numbers,
+                () -> Arrays.asList(new ArrayList<>(), new ArrayList<>()),
+                (lists, num) -> {
+                    if (num > 0) {
+                        lists.get(0).add(num);
+                    } else if (num < 0) {
+                        lists.get(1).add(num);
+                    }
+                });
+        System.out.println("\nИсходный список чисел: " + numbers);
+        System.out.println("Положительные: " + splitNumbers.get(0));
+        System.out.println("Отрицательные: " + splitNumbers.get(1));
+
+
+        System.out.println("\n2. Группировка строк по длине:");
+        int strCount = input.readInt(sc, "Сколько строк вы хотите ввести? ", 1, 10);
+        List<String> strings = new ArrayList<>();
+        for (int i = 0; i < strCount; i++) {
+            strings.add(input.readText(sc, "Введите строку " + (i + 1) + ": "));
+        }
+
+        List<List<String>> groupedByLength = collectList(
+                strings,
+                () -> new ArrayList<>(),
+                (groups, str) -> {
+                    for (List<String> group : groups) {
+                        if (group.get(0).length() == str.length()) {
+                            group.add(str);
+                            return;
+                        }
+                    }
+                    List<String> newGroup = new ArrayList<>();
+                    newGroup.add(str);
+                    groups.add(newGroup);
+                });
+        System.out.println("\nИсходный список строк: " + strings);
+        System.out.println("Группы по длине: " + groupedByLength);
+
+        
+        System.out.println("\n3. Получение набора уникальных строк (без дубликатов):");
+        int dupCount = input.readInt(sc, "Сколько строк вы хотите ввести? ", 1, 10);
+        List<String> stringsWithDups = new ArrayList<>();
+        for (int i = 0; i < dupCount; i++) {
+            stringsWithDups.add(input.readText(sc, "Введите строку " + (i + 1) + ": "));
+        }
+
+        Set<String> uniqueStrings = collectList(
+                stringsWithDups,
+                () -> new HashSet<>(),
+                (set, str) -> set.add(str));
+        System.out.println("\nИсходный список: " + stringsWithDups);
+        System.out.println("Уникальные: " + uniqueStrings);
+    }
 
 }

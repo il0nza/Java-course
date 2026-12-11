@@ -1,4 +1,4 @@
-package lab4;
+package lab4.containers;
 
 public class Box<T> {
     private T item;

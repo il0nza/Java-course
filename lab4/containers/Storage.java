@@ -1,4 +1,4 @@
-package lab4;
+package lab4.containers;
 
 public class Storage<T> {
     private final T item;
